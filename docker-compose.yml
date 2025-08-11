@@ -1,0 +1,36 @@
+services:
+  web:
+    build: .
+    ports:
+      - "8000:8000"
+    depends_on:
+      - db
+    environment:
+      - DATABASE_URL=postgresql://postgres:postgres@db:5432/auth_db
+      - LOG_LEVEL=WARNING
+    volumes:
+      - .:/app
+    networks:
+      - net
+
+  db:
+    image: postgres:15
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_DB=auth_db
+      - POSTGRESQL_LOG_MIN_MESSAGES=WARNING
+      - POSTGRESQL_LOG_STATEMENT=none
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - net
+
+volumes:
+  postgres_data:
+
+networks:
+  net:
+    driver: bridge
